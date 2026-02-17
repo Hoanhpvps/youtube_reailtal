@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - YouTube Auto Order</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f0f1a;color:#e0e0e0;min-height:100vh}
+    .navbar{background:rgba(255,255,255,0.05);border-bottom:1px solid rgba(255,255,255,0.08);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(10px)}
+    .navbar h1{font-size:18px;font-weight:700;color:#fff}
+    .navbar .nav-right{display:flex;gap:12px;align-items:center}
+    .balance-badge{background:rgba(39,174,96,0.15);border:1px solid rgba(39,174,96,0.3);color:#2ecc71;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600}
+    .btn{padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:500;transition:all 0.2s}
+    .btn-primary{background:#e74c3c;color:#fff} .btn-primary:hover{background:#c0392b}
+    .btn-success{background:#27ae60;color:#fff} .btn-success:hover{background:#219a52}
+    .btn-danger {background:#e74c3c;color:#fff} .btn-danger:hover{background:#c0392b}
+    .btn-secondary{background:rgba(255,255,255,0.1);color:#fff} .btn-secondary:hover{background:rgba(255,255,255,0.15)}
+    .btn-sm{padding:5px 12px;font-size:12px}
+    .btn-outline{background:transparent;border:1px solid rgba(255,255,255,0.2);color:#ccc} .btn-outline:hover{background:rgba(255,255,255,0.05)}
+    .container{max-width:1300px;margin:0 auto;padding:24px}
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+    .stat-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px}
+    .stat-card .label{font-size:12px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.5px}
+    .stat-card .value{font-size:28px;font-weight:700;color:#fff;margin-top:6px}
+    .section{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:24px;margin-bottom:20px}
+    .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+    .section-title{font-size:16px;font-weight:600;color:#fff}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .form-group{display:flex;flex-direction:column;gap:6px}
+    .form-group label{font-size:13px;color:rgba(255,255,255,0.6)}
+    input,select,textarea{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#fff;padding:10px 14px;font-size:14px;outline:none;transition:border 0.2s;width:100%}
+    input:focus,select:focus,textarea:focus{border-color:#e74c3c}
+    select option{background:#1a1a2e}
+    .channel-card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:18px;margin-bottom:12px;transition:border 0.2s}
+    .channel-card.running{border-color:rgba(39,174,96,0.3);background:rgba(39,174,96,0.04)}
+    .channel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+    .channel-name{font-weight:600;color:#fff;font-size:15px}
+    .channel-id{font-size:11px;color:rgba(255,255,255,0.35);font-family:monospace;margin-top:2px}
+    .channel-meta{display:flex;gap:12px;font-size:12px;color:rgba(255,255,255,0.4);margin-top:8px;flex-wrap:wrap}
+    .tag{background:rgba(255,255,255,0.08);padding:3px 10px;border-radius:20px;font-size:11px}
+    .tag.running{background:rgba(39,174,96,0.15);color:#2ecc71;border:1px solid rgba(39,174,96,0.3)}
+    .tag.stopped{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.4)}
+    .btn-group{display:flex;gap:8px;flex-wrap:wrap}
+    .log-container{height:380px;overflow-y:auto;background:rgba(0,0,0,0.3);border-radius:10px;padding:14px;font-family:monospace;font-size:13px}
+    .log-item{padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.03);line-height:1.5}
+    .log-item.success{color:#2ecc71} .log-item.error{color:#e74c3c} .log-item.warning{color:#f39c12} .log-item.info{color:#bdc3c7}
+    .log-time{color:rgba(255,255,255,0.25);font-size:11px;margin-right:8px}
+    .services-selector{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;max-height:220px;overflow-y:auto;padding:4px}
+    .service-item{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:10px 12px;cursor:pointer;transition:border 0.2s}
+    .service-item:hover{border-color:rgba(231,76,60,0.4)}
+    .service-item input[type=checkbox]{width:16px;height:16px;accent-color:#e74c3c;flex-shrink:0}
+    .service-name{font-size:13px;flex:1}
+    .service-qty{width:70px;padding:6px 8px;font-size:13px;text-align:center}
+    .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1000;align-items:center;justify-content:center;padding:20px}
+    .modal.active{display:flex}
+    .modal-box{background:#1a1a2e;border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:32px;width:100%;max-width:720px;max-height:90vh;overflow-y:auto}
+    .modal-title{font-size:18px;font-weight:700;color:#fff;margin-bottom:24px}
+    .alert{padding:12px 16px;border-radius:8px;font-size:14px;margin-top:12px}
+    .alert-success{background:rgba(39,174,96,0.15);border:1px solid rgba(39,174,96,0.3);color:#2ecc71}
+    .alert-error  {background:rgba(231,76,60,0.15);border:1px solid rgba(231,76,60,0.3);color:#e74c3c}
+    .api-row{display:flex;gap:10px}
+    .api-row input{flex:1}
+    @media(max-width:768px){.form-grid{grid-template-columns:1fr}.stats-grid{grid-template-columns:repeat(2,1fr)}.api-row{flex-direction:column}}
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <h1>🎬 YouTube Auto Order (Railway)</h1>
+  <div class="nav-right">
+    <span class="balance-badge" id="balanceDisplay">💰 $<%= balance %></span>
+    <button class="btn btn-secondary btn-sm" onclick="refreshBalance()">🔄</button>
+    <a href="/logout"><button class="btn btn-outline btn-sm">Đăng xuất</button></a>
+  </div>
+</nav>
+<div class="container">
+  <div class="stats-grid">
+    <div class="stat-card"><div class="label">Tổng kênh</div><div class="value"><%= totalChannels %></div></div>
+    <div class="stat-card"><div class="label">Đang chạy</div><div class="value" style="color:#2ecc71"><%= runningChannels %></div></div>
+    <div class="stat-card"><div class="label">Số dư</div><div class="value" style="color:#f39c12" id="statBalance">$<%= balance %></div></div>
+    <div class="stat-card"><div class="label">Dịch vụ</div><div class="value"><%= allServices.length %></div></div>
+  </div>
+  <div class="section">
+    <div class="section-header"><span class="section-title">⚙️ Cài đặt API</span></div>
+    <div class="api-row">
+      <input type="password" id="apiKeyInput" placeholder="TUTMXH API Key..." value="<%= apiKey %>">
+      <button class="btn btn-primary" onclick="saveApiKey()">💾 Lưu & Tải dịch vụ</button>
+    </div>
+    <div id="apiMsg"></div>
+  </div>
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">📡 Danh sách kênh (<%= totalChannels %>)</span>
+      <div class="btn-group">
+        <button class="btn btn-success btn-sm" onclick="startAll()">▶️ Chạy tất cả</button>
+        <button class="btn btn-secondary btn-sm" onclick="stopAll()">⏹ Dừng tất cả</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal('addModal')">➕ Thêm kênh</button>
+      </div>
+    </div>
+    <% if (channels.length === 0) { %>
+      <div style="text-align:center;color:rgba(255,255,255,0.3);padding:40px">Chưa có kênh. Nhấn "➕ Thêm kênh"</div>
+    <% } else { %>
+      <% channels.forEach(ch => { %>
+        <div class="channel-card <%= ch.is_running ? 'running' : '' %>">
+          <div class="channel-header">
+            <div>
+              <div class="channel-name"><%= ch.name %></div>
+              <div class="channel-id"><%= ch.id %></div>
+            </div>
+            <div class="btn-group">
+              <% if (ch.is_running) { %>
+                <button class="btn btn-danger btn-sm" onclick="stopChannel('<%= ch.id %>')">⏹ Dừng</button>
+              <% } else { %>
+                <button class="btn btn-success btn-sm" onclick="startChannel('<%= ch.id %>')">▶️ Chạy</button>
+              <% } %>
+              <button class="btn btn-secondary btn-sm" onclick="viewHistory('<%= ch.id %>','<%= ch.name %>')">📋</button>
+              <button class="btn btn-outline btn-sm" onclick="deleteChannel('<%= ch.id %>','<%= ch.name %>')">🗑️</button>
+            </div>
+          </div>
+          <div class="channel-meta">
+            <span class="tag <%= ch.is_running ? 'running' : 'stopped' %>"><%= ch.is_running ? '🟢 Chạy' : '⚪ Dừng' %></span>
+            <span>📅 <%= ch.schedule || 'Liên tục (5p)' %></span>
+            <span>🎬 <%= ch.content_type === 'video_only' ? 'Video' : ch.content_type === 'livestream_only' ? 'Live' : 'Cả hai' %></span>
+            <span>📊 <%= ch.stats.videosProcessed %>v | <%= ch.stats.ordersCreated %>đ</span>
+          </div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">📋 Nhật ký</span>
+      <div class="btn-group">
+        <button class="btn btn-secondary btn-sm" onclick="loadLogs()">🔄</button>
+        <button class="btn btn-outline btn-sm" onclick="clearLogs()">🗑️</button>
+      </div>
+    </div>
+    <div class="log-container" id="logContainer"><div style="color:rgba(255,255,255,0.3);text-align:center;padding:20px">Đang tải...</div></div>
+  </div>
+</div>
+<div class="modal" id="addModal">
+  <div class="modal-box">
+    <div class="modal-title">➕ Thêm kênh mới</div>
+    <div class="form-grid" style="margin-bottom:16px">
+      <div class="form-group"><label>Tên kênh *</label><input type="text" id="newName" placeholder="Kênh A"></div>
+      <div class="form-group"><label>Channel ID *</label><input type="text" id="newId" placeholder="UCxxxxxxxxx"></div>
+      <div class="form-group"><label>Lịch (trống = 5p)</label><input type="text" id="newSchedule" placeholder="17:00,18:00"></div>
+      <div class="form-group">
+        <label>Loại nội dung</label>
+        <select id="newContentType">
+          <option value="both">🎬 Cả hai</option>
+          <option value="video_only">📹 Chỉ video</option>
+          <option value="livestream_only">🔴 Chỉ live</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:16px">
+      <label>Chọn dịch vụ & số lượng *</label>
+      <div class="services-selector" id="servicesList">
+        <% if (allServices.length === 0) { %>
+          <div style="color:rgba(255,255,255,0.4);padding:16px">Chưa có dịch vụ. Lưu API Key trước.</div>
+        <% } else { %>
+          <% allServices.forEach(s => { %>
+            <div class="service-item">
+              <input type="checkbox" class="svc-check" value="<%= s.service %>" id="svc-<%= s.service %>">
+              <label class="service-name" for="svc-<%= s.service %>"><%= s.name %></label>
+              <input type="number" class="service-qty" data-svc="<%= s.service %>" value="100" min="1">
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
+    </div>
+    <div id="addMsg"></div>
+    <div class="btn-group" style="margin-top:20px">
+      <button class="btn btn-primary" onclick="addChannel()">✅ Thêm</button>
+      <button class="btn btn-secondary" onclick="closeModal('addModal')">Hủy</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="historyModal">
+  <div class="modal-box">
+    <div class="modal-title" id="historyTitle">📋 Lịch sử</div>
+    <div id="historyContent" style="max-height:500px;overflow-y:auto"></div>
+    <button class="btn btn-secondary" style="margin-top:20px" onclick="closeModal('historyModal')">Đóng</button>
+  </div>
+</div>
+<script>
+function openModal(id)  { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if(e.target===m) m.classList.remove('active'); }));
+async function saveApiKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  if (!key) return showMsg('apiMsg','API Key trống','error');
+  showMsg('apiMsg','⏳ Đang xác minh...','success');
+  const r = await fetch('/api/set-api-key',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({apiKey:key})});
+  const d = await r.json();
+  if (d.success) { showMsg('apiMsg',`✅ OK! Số dư: $${d.balance}`,'success'); updateBalance(d.balance); setTimeout(()=>location.reload(),1000); }
+  else showMsg('apiMsg','❌ ' + d.error,'error');
+}
+async function refreshBalance() {
+  const r = await fetch('/api/balance');
+  const d = await r.json();
+  if (d.success) updateBalance(d.balance);
+}
+function updateBalance(b) {
+  document.getElementById('balanceDisplay').textContent = '💰 $' + b;
+  document.getElementById('statBalance').textContent = '$' + b;
+}
+async function addChannel() {
+  const id = document.getElementById('newId').value.trim();
+  const name = document.getElementById('newName').value.trim();
+  const schedule = document.getElementById('newSchedule').value.trim();
+  const contentType = document.getElementById('newContentType').value;
+  const services = [];
+  document.querySelectorAll('.svc-check:checked').forEach(cb => {
+    const qty = document.querySelector(`.service-qty[data-svc="${cb.value}"]`).value;
+    services.push({ serviceId: cb.value, quantity: parseInt(qty) || 100 });
+  });
+  if (!id || !name) return showMsg('addMsg','Điền đủ thông tin','error');
+  if (!services.length) return showMsg('addMsg','Chọn ít nhất 1 dịch vụ','error');
+  showMsg('addMsg','⏳ Đang thêm...','success');
+  const r = await fetch('/api/channels',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,name,schedule,services,contentType})});
+  const d = await r.json();
+  if (d.success) { closeModal('addModal'); location.reload(); }
+  else showMsg('addMsg','❌ ' + d.error,'error');
+}
+async function startChannel(id) { await fetch(`/api/channels/${id}/start`,{method:'POST'}); location.reload(); }
+async function stopChannel(id) { await fetch(`/api/channels/${id}/stop`,{method:'POST'}); location.reload(); }
+async function startAll() { await fetch('/api/channels/start-all',{method:'POST'}); location.reload(); }
+async function stopAll() { await fetch('/api/channels/stop-all',{method:'POST'}); location.reload(); }
+async function deleteChannel(id, name) { if (!confirm(`Xóa "${name}"?`)) return; await fetch(`/api/channels/${id}`,{method:'DELETE'}); location.reload(); }
+async function loadLogs() {
+  const r = await fetch('/api/logs');
+  const d = await r.json();
+  const c = document.getElementById('logContainer');
+  if (!d.logs || !d.logs.length) { c.innerHTML='<div style="color:rgba(255,255,255,0.3);text-align:center;padding:20px">Chưa có log</div>'; return; }
+  c.innerHTML = d.logs.map(l => {
+    const t = new Date(l.created_at).toLocaleTimeString('vi-VN');
+    return `<div class="log-item ${l.type}"><span class="log-time">${t}</span>${escHtml(l.message)}</div>`;
+  }).join('');
+}
+async function clearLogs() { if (!confirm('Xóa log?')) return; await fetch('/api/logs',{method:'DELETE'}); loadLogs(); }
+async function viewHistory(id, name) {
+  document.getElementById('historyTitle').textContent = `📋 ${name}`;
+  document.getElementById('historyContent').innerHTML = '⏳...';
+  openModal('historyModal');
+  const r = await fetch(`/api/channels/${id}/history`);
+  const d = await r.json();
+  if (!d.videos || !d.videos.length) {
+    document.getElementById('historyContent').innerHTML = '<div style="color:rgba(255,255,255,0.4);padding:20px;text-align:center">Chưa có video</div>';
+    return;
+  }
+  document.getElementById('historyContent').innerHTML = d.videos.map(v => `
+    <div style="background:rgba(255,255,255,0.04);border-radius:10px;padding:14px;margin-bottom:10px">
+      <div style="font-weight:600;color:#fff;margin-bottom:4px">${escHtml(v.video_title||'(No title)')}</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:8px">${v.video_id} • ${new Date(v.processed_at).toLocaleString('vi-VN')}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${v.orders.map(o=>`<span class="tag">📦 #${o.order_id} × ${o.quantity}</span>`).join('')}</div>
+    </div>
+  `).join('');
+}
+function showMsg(el, msg, type) { document.getElementById(el).innerHTML = `<div class="alert alert-${type}">${msg}</div>`; }
+function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+loadLogs();
+setInterval(loadLogs, 15000);
+</script>
+</body>
+</html>
