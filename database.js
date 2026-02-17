@@ -1,34 +1,21 @@
 const mysql = require('mysql2/promise');
 
-// Railway tự động inject DATABASE_URL hoặc có thể dùng các biến riêng lẻ
-let pool;
+// Railway tự động tạo các biến MYSQL*
+const poolConfig = process.env.DATABASE_URL 
+  ? { uri: process.env.DATABASE_URL }
+  : {
+      host:     process.env.MYSQLHOST || process.env.MYSQL_ADDON_HOST || process.env.MYSQL_HOST || 'localhost',
+      port:     process.env.MYSQLPORT || process.env.MYSQL_ADDON_PORT || process.env.MYSQL_PORT || 3306,
+      user:     process.env.MYSQLUSER || process.env.MYSQL_ADDON_USER || process.env.MYSQL_USER || 'root',
+      password: process.env.MYSQLPASSWORD || process.env.MYSQL_ADDON_PASSWORD || process.env.MYSQL_PASSWORD || '',
+      database: process.env.MYSQLDATABASE || process.env.MYSQL_ADDON_DB || process.env.MYSQL_DATABASE || 'railway',
+      waitForConnections: true,
+      connectionLimit: 10,
+      queueLimit: 0
+    };
 
-if (process.env.DATABASE_URL) {
-  // Railway style: mysql://user:pass@host:port/database
-  pool = mysql.createPool({
-    uri: process.env.DATABASE_URL,
-    waitForConnections: true,
-    connectionLimit: 10,
-    queueLimit: 0,
-    enableKeepAlive: true,
-    keepAliveInitialDelay: 0
-  });
-  console.log('✅ Kết nối MySQL qua DATABASE_URL');
-} else {
-  // Fallback: dùng biến riêng lẻ (cho Clever Cloud hoặc local)
-  pool = mysql.createPool({
-    host:     process.env.MYSQL_ADDON_HOST || process.env.MYSQL_HOST || 'localhost',
-    port:     process.env.MYSQL_ADDON_PORT || process.env.MYSQL_PORT || 3306,
-    user:     process.env.MYSQL_ADDON_USER || process.env.MYSQL_USER || 'root',
-    password: process.env.MYSQL_ADDON_PASSWORD || process.env.MYSQL_PASSWORD || '',
-    database: process.env.MYSQL_ADDON_DB || process.env.MYSQL_DATABASE || 'youtube_bot',
-    waitForConnections: true,
-    connectionLimit: 10,
-    queueLimit: 0,
-    enableKeepAlive: true,
-    keepAliveInitialDelay: 0
-  });
-  console.log('✅ Kết nối MySQL qua biến riêng lẻ');
+const pool = mysql.createPool(poolConfig);
+console.log('✅ Kết nối MySQL:', process.env.DATABASE_URL ? 'DATABASE_URL' : 'Biến riêng lẻ');
 }
 
 // Khởi tạo bảng
